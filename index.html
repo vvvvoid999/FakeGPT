@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Regan’s Smart AI Chatbot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* -------------------------------- */
+/* ULTRA GLASS THEME (APPLE STYLE) */
+/* -------------------------------- */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-shadow: rgba(0, 0, 0, 0.25);
+  --neon-green: #22c55e;
+  --neon-glow: rgba(34, 197, 94, 0.55);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle at top, #0a0f1f 0%, #020617 60%);
+  color: #e5e7eb;
+  transition: 0.3s;
+}
+
+/* THEMES */
+body.dark { background: #020617; color: #e5e7eb; }
+body.light { background: #f3f4f6; color: #111827; }
+body.neon { background: radial-gradient(circle at top, #052e16 0, #020617 55%); }
+
+/* ULTRA GLASS CORE */
+.glass {
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px var(--glass-shadow);
+  border-radius: 16px;
+}
+
+/* SIDEBAR */
+#sidebar {
+  position: fixed;
+  top: 0;
+  left: -280px;
+  width: 280px;
+  height: 100%;
+  padding: 20px;
+  transition: 0.3s ease;
+  z-index: 1000;
+}
+#sidebar.open { left: 0; }
+
+/* MENU BUTTON (DRAGGABLE) */
+#menuBtn {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.4);
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: #22c55e;
+  cursor: pointer;
+  z-index: 1100;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 12px rgba(34,197,94,0.3);
+}
+
+/* BUTTONS */
+button {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.35);
+  padding: 10px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e5e7eb;
+  transition: 0.25s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 12px rgba(255,255,255,0.25);
+}
+button:hover {
+  background: rgba(255,255,255,0.25);
+  transform: translateY(-2px);
+}
+button:active {
+  transform: scale(0.95);
+}
+
+/* CHAT WRAPPER */
+.chat-wrapper {
+  width: 100%;
+  max-width: 460px;
+  margin: 80px auto;
+  padding-bottom: 10px;
+}
+
+/* CHAT HEADER */
+.chat-header {
+  padding: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.25);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* STATUS DOT */
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 10px var(--neon-glow);
+}
+
+/* CHAT WINDOW */
+.chat-window {
+  padding: 12px;
+  height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* MESSAGES */
+.msg {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  animation: fadeIn 0.2s ease;
+  white-space: pre-wrap;
+}
+
+/* BOT MESSAGE */
+.msg.bot {
+  backdrop-filter: blur(18px) saturate(180%);
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 0 12px rgba(255,255,255,0.25);
+  color: #e5e7eb;
+}
+
+/* USER MESSAGE */
+.msg.user {
+  backdrop-filter: blur(18px) saturate(180%);
+  background: rgba(29,78,216,0.35);
+  border: 1px solid rgba(147,197,253,0.35);
+  box-shadow: 0 0 12px rgba(147,197,253,0.35);
+  color: white;
+}
+
+/* INPUT BAR */
+.chat-input-row {
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid rgba(255,255,255,0.25);
+}
+
+/* INPUT FIELD */
+.chat-input-row input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.15);
+  color: #e5e7eb;
+  backdrop-filter: blur(10px);
+}
+.chat-input-row input:focus {
+  outline: none;
+  border-color: #22c55e;
+  box-shadow: 0 0 10px var(--neon-glow);
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body class="neon">
+
+<button id="menuBtn">☰</button>
+
+<!-- SIDEBAR -->
+<div id="sidebar" class="glass">
+  <h2>Settings</h2>
+
+  <h3>Theme</h3>
+  <button onclick="setTheme('dark')">Dark</button>
+  <button onclick="setTheme('light')">Light</button>
+  <button onclick="setTheme('neon')">Neon Cyber</button>
+
+  <h3>Bot Name</h3>
+  <input id="botNameInput" placeholder="Enter bot name" oninput="changeBotName()">
+
+  <h3>Chat Tabs</h3>
+  <button onclick="switchTab(1)">Chat 1</button>
+  <button onclick="switchTab(2)">Chat 2</button>
+  <button onclick="switchTab(3)">Chat 3</button>
+
+  <h3>Changelog</h3>
+  <div id="changelog" class="glass" style="padding:10px;max-height:160px;overflow-y:auto;">
+    <strong>v1.6 – Help & Fallback Update</strong>
+    - Added 'hi' intro\n
+    - Added 'help' command list\n
+    - Added 'I don’t understand' fallback\n
+    - Draggable settings icon\n<br><br>
+
+    <strong>v1.5 – Ultra Glass Update</strong>
+    - Apple‑style glassmorphism\n<br><br>
+
+    <strong>v1.4 – Essay Trigger Update</strong>
+    - Essays only trigger with “Write…”\n<br><br>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-wrapper glass">
+  <div class="chat-header glass">
+    <div class="status-dot"></div>
+    <span id="botName">Regan’s Smart AI Bot</span>
+  </div>
+
+  <div class="chat-window glass" id="chat"></div>
+
+  <div class="chat-input-row glass">
+    <input id="userInput" type="text" placeholder="Type hi, help, math, times table, or Write an essay about...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+let currentTab = 1;
+const chats = {1: [], 2: [], 3: []};
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('userInput');
+
+/* DRAGGABLE SETTINGS BUTTON */
+const menuBtn = document.getElementById("menuBtn");
+let isDragging = false;
+let offsetX = 0;
+let offsetY = 0;
+
+menuBtn.addEventListener("mousedown", (e) => {
+  isDragging = true;
+  offsetX = e.clientX - menuBtn.offsetLeft;
+  offsetY = e.clientY - menuBtn.offsetTop;
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (isDragging) {
+    menuBtn.style.left = (e.clientX - offsetX) + "px";
+    menuBtn.style.top = (e.clientY - offsetY) + "px";
+  }
+});
+
+document.addEventListener("mouseup", () => {
+  isDragging = false;
+});
+
+/* SIDEBAR TOGGLE */
+menuBtn.onclick = (e) => {
+  if (isDragging) return; // prevent click while dragging
+  document.getElementById('sidebar').classList.toggle('open');
+};
+
+function setTheme(mode) {
+  document.body.classList.remove('dark','light','neon');
+  document.body.classList.add(mode);
+}
+
+function changeBotName() {
+  const name = document.getElementById('botNameInput').value;
+  document.getElementById('botName').textContent = name || "Regan’s Smart AI Bot";
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  renderChat();
+}
+
+function renderChat() {
+  chat.innerHTML = "";
+  chats[currentTab].forEach(m => addMessage(m.text, m.sender, false));
+}
+
+function addMessage(text, sender, save = true) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  if (save) chats[currentTab].push({text, sender});
+}
+
+/* ESSAY SYSTEM */
+const essayTopics = [
+  "dogs","cats","fish","school","friendship","rainforests","volcanoes","the ocean","robots",
+  "video games","music","sports","space","the sun","the moon","trees","pollution","recycling",
+  "technology","the internet","cars","trains","planes","the beach","mountains","rivers","weather",
+  "storms","lightning","plants","flowers","insects","birds","sharks","dolphins","whales","frogs",
+  "snakes","lizards","energy","electricity","food","healthy eating","exercise","sleep","happiness",
+  "teamwork","creativity","art","history","future cities","AI","coding","math","science","gravity",
+  "time","water","fire","earthquakes","dinosaurs","farming","transport","communication","movies",
+  "books","learning","homework","pets","cooking","climate","seasons","summer","winter","autumn",
+  "spring","forests","deserts","islands","travel","adventure","imagination","dreams","goals",
+  "leadership","kindness","respect","responsibility","safety","community","culture","languages",
+  "energy sources","renewable power","space travel","the future"
+];
+
+function generateEssay(topic) {
+  return (
+    "Essay on " + topic + ":\n\n" +
+    "Introduction:\n" +
+    topic + " is a topic that many people find interesting. It plays an important role in the world and affects our lives in different ways.\n\n" +
+    "Body Paragraph 1:\n" +
+    "One reason " + topic + " matters is because it connects to everyday life. People study it to understand how the world works and how things can be improved.\n\n" +
+    "Body Paragraph 2:\n" +
+    "Another important point about " + topic + " is that it teaches us valuable lessons. It helps us think about nature, science, society, and the future.\n\n" +
+    "Conclusion:\n" +
+    "Overall, " + topic + " is a meaningful subject. Learning about it helps us grow, understand more, and make better choices."
+  );
+}
+
+/* MATH ENGINE */
+function smartMath(inputText) {
+  let expr = inputText.toLowerCase().replace("solve", "").trim();
+  expr = expr.replace(/(\d+)\s*x\s*(\d+)/g, "$1*$2");
+  expr = expr.replace(/÷/g, "/").replace(/×/g, "*").replace(/\^/g, "**").replace(/√/g, "Math.sqrt");
+  expr = expr.replace(/sin\(/g, "Math.sin(").replace(/cos\(/g, "Math.cos(").replace(/tan\(/g, "Math.tan(");
+  expr = expr.replace(/log\(/g, "Math.log10(").replace(/ln\(/g, "Math.log(");
+  expr = expr.replace(/pi/g, "Math.PI").replace(/\be\b/g, "Math.E");
+  expr = expr.replace(/(\d+)%/g, "($1/100)");
+
+  try {
+    const result = Function("return " + expr)();
+    if (isNaN(result)) return "I couldn't solve that.";
+    return "The answer is: " + result;
+  } catch {
+    return "That expression is too complex.";
+  }
+}
+
+/* TIMES TABLES */
+function timesTable(message) {
+  const num = parseInt(message.replace(/\D/g, ""));
+  if (isNaN(num)) return "I couldn't find a number for the times table.";
+  let out = `Times table for ${num}:\n\n`;
+  for (let i = 1; i <= 12; i++) out += `${num} × ${i} = ${num * i}\n`;
+  return out;
+}
+
+/* MAIN BRAIN */
+function botReply(message) {
+  const msg = message.toLowerCase().trim();
+
+  // HI
+  if (msg === "hi" || msg === "hello") {
+    return "Hey, I’m your Neon Ultra‑Glass AI bot. I can solve math, generate times tables, write essays (when you start with 'Write'), switch themes, and keep multiple chat tabs.";
+  }
+
+  // HELP
+  if (msg === "help") {
+    return (
+      "Here are my commands:\n\n" +
+      "• Write an essay about <topic>\n" +
+      "• Solve <math problem>\n" +
+      "• <number> times table\n" +
+      "• Change theme (Dark / Light / Neon)\n" +
+      "• Switch chat tabs (Chat 1, Chat 2, Chat 3)\n" +
+      "• Rename the bot in settings\n\n" +
+      "If I don’t understand something, I’ll let you know."
+    );
+  }
+
+  // TIMES TABLES
+  if (msg.includes("times table") || msg.includes("multiplication table") || msg.includes("x table")) {
+    return timesTable(msg);
+  }
+
+  // ESSAYS — ONLY IF MESSAGE STARTS WITH "WRITE"
+  if (msg.startsWith("write")) {
+    let topic = msg
+      .replace("write", "")
+      .replace("an essay about", "")
+      .replace("a essay about", "")
+      .replace("essay about", "")
+      .replace("essay on", "")
+      .replace("about", "")
+      .replace("on", "")
+      .trim();
+
+    for (const t of essayTopics) {
+      if (topic.includes(t)) return generateEssay(t);
+    }
+
+    return "I didn’t recognize a valid essay topic. Try: Write an essay about volcanoes.";
+  }
+
+  // MATH
+  if (msg.includes("solve") || msg.match(/[0-9+\-*/()^=√x]/g)) {
+    return smartMath(message);
+  }
+
+  // FALLBACK
+  return "I don’t understand. Type 'help' for a list of commands.";
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage(text, 'user');
+  input.value = '';
+  setTimeout(() => addMessage(botReply(text), 'bot'), 200);
+}
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+addMessage("Ultra Glass mode online. Type hi, help, or try math, times tables, or Write an essay about...", "bot");
+</script>
+
+</body>
+</html>
